@@ -1,0 +1,24 @@
+<%- include('partials/header') %>
+<h1>Order <%= order._id %>
+</h1>
+<p>Status: <%= order.status %> · Payment: <%= order.paymentStatus %>
+</p>
+<% order.items.forEach(i=>{ %>
+<p>
+<%= i.name %> — ₹<%= i.price %> × <%= i.quantity %>
+</p>
+<% }) %>
+<h2>Total ₹<%= order.totalAmount %>
+</h2>
+<% if(order.paymentStatus==='Pending'&&paymentEnabled){ %>
+<button id="pay">Pay with Razorpay</button>
+<script src="https://checkout.razorpay.com/v1/checkout.js">
+</script>
+<script>document.getElementById('pay').addEventListener('click',async()=>{const token=<%- JSON.stringify(csrfToken) %>;const response=await fetch('/payment/create',{method:'POST',headers:{'Content-Type':'application/json','CSRF-Token':token},body:JSON.stringify({orderId:<%- JSON.stringify(String(order._id)) %>})});const data=await response.json();if(!response.ok)return alert(data.error||'Payment unavailable');new Razorpay({key:data.key,order_id:data.orderId,amount:data.amount,currency:data.currency,handler:async(payment)=>{const form=document.createElement('form');form.method='POST';form.action='/payment/verify';const values={...payment,_csrf:token};for(const [k,v] of Object.entries(values)){const input=document.createElement('input');input.type='hidden';input.name=k;input.value=v;form.appendChild(input)}document.body.appendChild(form);form.submit()}}).open()})</script>
+<% }else if(order.paymentStatus==='Pending'){ %>
+<p>Payment keys not configured. Set Razorpay test keys to enable checkout.</p>
+<% } %>
+<p>
+<a href="/orders">Back to orders</a>
+</p>
+<%- include('partials/footer') %>

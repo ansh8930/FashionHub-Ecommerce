@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+<% if (!q && !category && page === 1) { %>
+<section class="hero">
+  <div><span class="eyebrow">THE NEW SEASON EDIT</span><h1>Wear your<br>own story.</h1><p>Everyday essentials. Statement styles. Find your fit.</p><a class="button" href="#catalog">Explore collection →</a></div>
+  <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=700&q=85" alt="Fashion editorial">
+</section>
+<section class="categories">
+<a href="/products?category=Men"><img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=85" alt="Men"><strong>Men</strong></a>
+<a href="/products?category=Women"><img src="https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=700&q=85" alt="Women"><strong>Women</strong></a>
+<a href="/products?category=Footwear"><img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=85" alt="Footwear"><strong>Footwear</strong></a>
+<a href="/products?category=Accessories"><img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=700&q=85" alt="Accessories"><strong>Accessories</strong></a>
+</section>
+<% } %>
+<section id="catalog">
+<div class="catalog-head"><div><span class="eyebrow">CURATED FOR YOU</span><h2><%= category || 'Discover the collection' %></h2></div>
+<form method="get" action="/products" class="search"><input name="q" value="<%= q %>" placeholder="Search for styles, brands and more"><input type="hidden" name="category" value="<%= category %>"><button>Search</button></form></div>
+<div class="grid">
+<% products.forEach(p => { %>
+<article class="product">
+  <% if (p.imageUrl) { %><img class="product-image" src="<%= p.imageUrl %>" alt="<%= p.name %>" loading="lazy"><% } else { %><div class="placeholder">FashionHub</div><% } %>
+  <div class="product-info"><strong><%= p.brand || 'FashionHub' %></strong><h3><%= p.name %></h3><p><%= p.description %></p><div class="price">₹<%= p.price %> <% if (p.mrp > p.price) { %><del>₹<%= p.mrp %></del> <span class="discount">(<%= Math.round((1-p.price/p.mrp)*100) %>% OFF)</span><% } %></div>
+  <% if (user) { %><form method="post" action="/cart/add"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="productId" value="<%= p._id %>"><input type="hidden" name="quantity" value="1"><button <%= p.stock < 1 ? 'disabled' : '' %>><%= p.stock < 1 ? 'Sold out' : 'Add to bag' %></button></form><% } else { %><a class="button outline" href="/login">Login to shop</a><% } %></div>
+</article>
+<% }) %>
+</div>
+<% if (!products.length) { %><div class="empty">No matching products. <a href="/products">Browse all styles</a></div><% } %>
+<div class="pagination"><% if (page > 1) { %><a href="/products?page=<%= page-1 %>&q=<%= encodeURIComponent(q) %>&category=<%= encodeURIComponent(category) %>">Previous</a><% } %> Page <%= page %> of <%= Math.max(1,pages) %> <% if (page < pages) { %><a href="/products?page=<%= page+1 %>&q=<%= encodeURIComponent(q) %>&category=<%= encodeURIComponent(category) %>">Next</a><% } %></div>
+</section>
+<%- include('partials/footer') %>

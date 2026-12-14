@@ -1,0 +1,9 @@
+<%- include('partials/header') %>
+<h1>Your Orders</h1>
+<% orders.forEach(o=>{ %>
+<article>
+<a href="/orders/<%= o._id %>">Order <%= o._id %>
+</a> · ₹<%= o.totalAmount %> · <%= o.paymentStatus %>
+</article>
+<% }) %>
+<%- include('partials/footer') %>

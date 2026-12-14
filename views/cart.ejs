@@ -1,0 +1,24 @@
+<%- include('partials/header') %>
+<h1>Your Cart</h1>
+<% items.forEach(i=>{ %>
+<article>
+<% if (i.product.imageUrl) { %><img class="cart-photo" src="<%= i.product.imageUrl %>" alt="<%= i.product.name %>"><% } %>
+<strong>
+<%= i.product.name %>
+</strong> · ₹<%= i.product.price %> × <%= i.quantity %>
+<form method="post" action="/cart/remove">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<input type="hidden" name="productId" value="<%= i.product._id %>">
+<button>Remove</button>
+</form>
+</article>
+<% }) %>
+<h2>Total: ₹<%= total %>
+</h2>
+<% if(items.length){ %>
+<form method="post" action="/checkout">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<button>Create order</button>
+</form>
+<% } %>
+<%- include('partials/footer') %>
